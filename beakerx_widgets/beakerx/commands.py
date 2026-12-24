@@ -66,6 +66,7 @@ def init_parser():
     parser = argparse.ArgumentParser()
     parser.add_argument('--version', action='version', version=beakerx.__version__)
 
+    parser.set_defaults(func=lambda _: parser.print_help())
     subparsers = parser.add_subparsers()
     install_subparser(subparsers)
     uninstall_subparser(subparsers)
