@@ -145,22 +145,23 @@ export class PlotUtils {
       dataRange.yr = temp;
     }
 
-    const increaseRange = (value: Big | number | string) => {
-      const v = BigNumberUtils.eq(value, 0) ? 1 : value || 1;
-      return BigNumberUtils.plus(value, BigNumberUtils.div(v, 10));
-    };
-    const decreaseRange = (value: Big | number | string) => {
-      const v = BigNumberUtils.eq(value, 0) ? 1 : value || 1;
-      return BigNumberUtils.minus(value, BigNumberUtils.div(v, 10));
+    const rangePadding = (value: Big | number | string) => {
+      if (BigNumberUtils.eq(value, 0)) {
+        return 0.1;
+      }
+      // Keep the padding positive even when the only value on the axis is negative.
+      return BigNumberUtils.div(value, BigNumberUtils.lt(value, 0) ? -10 : 10);
     };
 
     if (BigNumberUtils.eq(dataRange.xl, dataRange.xr)) {
-      dataRange.xl = decreaseRange(dataRange.xl);
-      dataRange.xr = increaseRange(dataRange.xr);
+      const padding = rangePadding(dataRange.xl);
+      dataRange.xl = BigNumberUtils.minus(dataRange.xl, padding);
+      dataRange.xr = BigNumberUtils.plus(dataRange.xr, padding);
     }
     if (dataRange.yl === dataRange.yr) {
-      dataRange.yl = decreaseRange(dataRange.yl) as number;
-      dataRange.yr = increaseRange(dataRange.yr) as number;
+      const padding = rangePadding(dataRange.yl);
+      dataRange.yl = BigNumberUtils.minus(dataRange.yl, padding) as number;
+      dataRange.yr = BigNumberUtils.plus(dataRange.yr, padding) as number;
     }
 
     dataRange.xSpan = BigNumberUtils.minus(dataRange.xr, dataRange.xl);
